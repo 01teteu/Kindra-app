@@ -1,14 +1,19 @@
 import './verify-email.css';
 import { AuthLayout } from '../components/layout/AuthLayout';
-import { useEffect, useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { Card } from '../components/ui/Card';
 
 export function VerifyEmailConfirm() {
+  const location = useLocation();
   const navigate = useNavigate();
   const [invalid, setInvalid] = useState(false);
+  const handledLocationKey = useRef<string | null>(null);
 
   useEffect(() => {
+    if (handledLocationKey.current === location.key) return;
+    handledLocationKey.current = location.key;
+
     const fragment = new URLSearchParams(window.location.hash.slice(1));
     const token = fragment.get('token');
     window.history.replaceState(window.history.state, '', window.location.pathname);
@@ -33,7 +38,7 @@ export function VerifyEmailConfirm() {
       sessionStorage.removeItem('pendingEmail');
       setInvalid(true);
     }
-  }, [navigate]);
+  }, [location.key, navigate]);
 
   return (
     <div className="verify-email-page">
