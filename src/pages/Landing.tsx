@@ -1,26 +1,26 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Brand } from '../components/ui/Brand';
+import { LandingHero } from '../components/landing/LandingHero';
+import { LandingContextGuardian } from '../components/landing/LandingContextGuardian';
+import { LandingDisciplineGuardian } from '../components/landing/LandingDisciplineGuardian';
+import { LandingProductMicroCard } from '../components/landing/LandingProductMicroCard';
+import { LandingStreak } from '../components/landing/LandingStreak';
+import { ProductShowcase } from '../components/landing/ProductShowcase';
 import './public.css';
 
-const guardianMain = new URL('../assets/brand/totem/guardian-main.webp', import.meta.url).href;
-const guardianFocused = new URL('../assets/brand/totem/guardian-focused.webp', import.meta.url).href;
-const guardianSad = new URL('../assets/brand/totem/guardian-sad.webp', import.meta.url).href;
-const guardianCelebrating = new URL('../assets/brand/totem/guardian-celebrating.webp', import.meta.url).href;
-const productHome = new URL('../assets/landing/product-home.png', import.meta.url).href;
-const productNutrition = new URL('../assets/landing/product-nutrition.png', import.meta.url).href;
-const productWorkouts = new URL('../assets/landing/product-workouts.png', import.meta.url).href;
 
 const pillars = [
-  { number: '01', name: 'Treino', description: 'Planeje a semana. Registre séries, cargas e repetições quando for a hora de treinar.' },
-  { number: '02', name: 'Nutrição', description: 'Reúna refeições, água e metas em um lugar que acompanha o seu dia.' },
-  { number: '03', name: 'Evolução', description: 'Volte aos seus registros para entender o caminho que está construindo.' },
-];
+  { number: '01', name: 'Treino', preview: 'workout', description: 'Planeje a semana. Registre séries, cargas e repetições quando for a hora de treinar.' },
+  { number: '02', name: 'Nutrição', preview: 'nutrition', description: 'Reúna refeições, água e metas em um lugar que acompanha o seu dia.' },
+  { number: '03', name: 'Evolução', preview: 'progress', description: 'Volte aos seus registros para entender o caminho que está construindo.' },
+] as const;
 
 export function Landing() {
   const reduceMotion = useReducedMotion();
+  const systemRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const previousTitle = document.title;
@@ -28,11 +28,75 @@ export function Landing() {
     return () => { document.title = previousTitle; };
   }, []);
 
+  useEffect(() => {
+    const section = systemRef.current;
+    if (!section || typeof IntersectionObserver === 'undefined' || typeof section.animate !== 'function') return;
+
+    const targets = [...section.querySelectorAll<HTMLElement>('.landing-system-intro h2, .landing-pillar')];
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const revealed = new Set<HTMLElement>();
+    const animations: Animation[] = [];
+    let observer: IntersectionObserver | undefined;
+    let disposed = false;
+
+    try {
+      observer = new IntersectionObserver((entries) => {
+        if (disposed) return;
+
+        for (const entry of entries) {
+          const target = entry.target as HTMLElement;
+          if (!entry.isIntersecting || revealed.has(target)) continue;
+          revealed.add(target);
+          observer?.unobserve(target);
+          if (preference.matches) continue;
+
+          const index = targets.indexOf(target);
+          const isTitle = index === 0;
+          const compact = window.matchMedia('(max-width: 1023px)').matches;
+          const start = isTitle
+            ? `translate(${compact ? -18 : -28}px, ${compact ? 6 : 8}px)`
+            : `translateY(${compact ? 12 : 16}px)`;
+
+          try {
+            animations.push(target.animate([
+              { opacity: 0, transform: start },
+              { opacity: 1, transform: 'none' },
+            ], {
+              duration: isTitle ? 650 : 540,
+              delay: isTitle ? 0 : 180 + (index - 1) * 120,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              fill: 'backwards',
+            }));
+          } catch {
+            // Content is visible by default if animation cannot start.
+          }
+        }
+      }, { threshold: 0.15, rootMargin: '0px 0px 24px 0px' });
+      for (const target of targets) observer.observe(target);
+    } catch {
+      disposed = true;
+      observer?.disconnect();
+      return;
+    }
+
+    const stopForReducedMotion = () => {
+      if (preference.matches) animations.forEach(animation => animation.cancel());
+    };
+    preference.addEventListener('change', stopForReducedMotion);
+
+    return () => {
+      disposed = true;
+      observer?.disconnect();
+      preference.removeEventListener('change', stopForReducedMotion);
+      animations.forEach(animation => animation.cancel());
+    };
+  }, []);
+
   return (
     <div className="public-page kindra-landing">
       <a href="#conteudo" className="skip-link">Pular para o conteúdo</a>
       <header className="public-header public-container">
-        <Link to="/" aria-label="Kindra — página inicial"><Brand /></Link>
+        <Link to="/" aria-label="Kindra — página inicial"><Brand mark="guardian-v2" /></Link>
         <nav aria-label="Navegação principal" className="public-nav">
           <a href="#sistema" className="landing-nav-detail">O Kindra</a>
           <Link to="/login" className="kindra-button button-ghost button-sm">Entrar</Link>
@@ -41,31 +105,7 @@ export function Landing() {
       </header>
 
       <main id="conteudo" tabIndex={-1}>
-        <section className="landing-hero public-container" aria-labelledby="hero-title">
-          <div className="landing-hero-stage">
-            <motion.p className="landing-hero-kicker" initial={reduceMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }}>
-              TREINO · NUTRIÇÃO · EVOLUÇÃO
-            </motion.p>
-            <motion.h1 id="hero-title" initial={reduceMotion ? false : { clipPath: 'inset(0 0 100% 0)' }} animate={{ clipPath: 'inset(0 0 0% 0)' }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.14 }}>
-              Continue<span>.</span>
-            </motion.h1>
-            <motion.div className="landing-hero-guardian" initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.1, delay: 0.28, ease: 'easeOut' }}>
-              <img src={guardianMain} width="525" height="718" fetchPriority="high" alt="Guardian Totem do Kindra, guardião de corpo graphite e olhos mint" />
-            </motion.div>
-            <span className="landing-hero-index" aria-hidden="true">KINDRA / 01</span>
-          </div>
-          <div className="landing-hero-bottom">
-            <motion.div initial={reduceMotion ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.55 }}>
-              <p className="landing-hero-statement">Um dia de cada vez.<br /><strong>Um caminho inteiro pela frente.</strong></p>
-              <p className="landing-hero-description">O Kindra reúne seus treinos, sua alimentação e sua evolução para você seguir com clareza.</p>
-            </motion.div>
-            <div className="landing-hero-actions">
-              <Link to="/register" className="kindra-button button-primary button-lg">Criar conta <ArrowUpRight size={18} aria-hidden="true" /></Link>
-              <Link to="/login" className="landing-text-link">Já tenho conta <ArrowUpRight size={16} aria-hidden="true" /></Link>
-            </div>
-          </div>
-          <a href="#disciplina" className="landing-scroll-cue">Descubra o Kindra <ArrowDown size={17} aria-hidden="true" /></a>
-        </section>
+        <LandingHero />
 
         <section id="disciplina" className="landing-discipline" aria-labelledby="discipline-title">
           <div className="public-container landing-discipline-inner">
@@ -75,11 +115,11 @@ export function Landing() {
               <h2 id="discipline-title">Disciplina<br /><em>permanece<span>.</span></em></h2>
               <span>Não é sobre fazer tudo. É sobre continuar fazendo o que importa.</span>
             </motion.div>
-            <img className="landing-discipline-guardian" src={guardianFocused} width="264" height="329" loading="lazy" alt="Guardian Totem em postura focada" />
+            <LandingDisciplineGuardian />
           </div>
         </section>
 
-        <section id="sistema" className="landing-system public-container" aria-labelledby="system-title">
+        <section ref={systemRef} id="sistema" className="landing-system public-container" aria-labelledby="system-title">
           <div className="landing-section-label"><span>02 / O SISTEMA</span><span>FEITO PARA O SEU DIA</span></div>
           <div className="landing-system-intro">
             <h2 id="system-title">Tudo se<br /><span>conecta.</span></h2>
@@ -90,6 +130,7 @@ export function Landing() {
               <article className="landing-pillar" key={pillar.number}>
                 <span className="landing-pillar-number">{pillar.number}</span>
                 <h3>{pillar.name}</h3>
+                <LandingProductMicroCard kind={pillar.preview} />
                 <p>{pillar.description}</p>
                 <ArrowUpRight size={22} aria-hidden="true" />
               </article>
@@ -97,30 +138,7 @@ export function Landing() {
           </div>
         </section>
 
-        <section className="landing-product public-container" aria-labelledby="product-title">
-          <div className="landing-section-label"><span>03 / O PRODUTO</span><span>O KINDRA É REAL</span></div>
-          <div className="landing-product-heading">
-            <h2 id="product-title">Uma rotina.<br /><span>Um lugar.</span></h2>
-            <p>O seu dia ganha contexto: treino, alimentação e registros acessíveis na mesma experiência.</p>
-          </div>
-          <motion.figure className="landing-product-figure" initial={reduceMotion ? false : { clipPath: 'inset(0 0 12% 0)', opacity: 0.7 }} whileInView={{ clipPath: 'inset(0 0 0% 0)', opacity: 1 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.8, ease: 'easeOut' }}>
-            <div className="landing-product-gallery">
-              <div className="landing-product-screen landing-product-screen-home">
-                <span>01 / Seu dia</span>
-                <div className="landing-product-viewport"><img src={productHome} width="390" height="1923" loading="lazy" alt="Tela atual da Home do Kindra com saudação e ofensiva" /></div>
-              </div>
-              <div className="landing-product-screen landing-product-screen-nutrition">
-                <span>02 / Nutrição</span>
-                <div className="landing-product-viewport"><img src={productNutrition} width="390" height="995" loading="lazy" alt="Tela atual de Nutrição com balanço do dia, macronutrientes e registro de alimentos" /></div>
-              </div>
-              <div className="landing-product-screen landing-product-screen-workouts">
-                <span>03 / Treinos</span>
-                <div className="landing-product-viewport"><img src={productWorkouts} width="390" height="1377" loading="lazy" alt="Tela atual de Treinos com rotina do dia e planejamento semanal" /></div>
-              </div>
-            </div>
-            <figcaption>Telas reais do Kindra · dados demonstrativos</figcaption>
-          </motion.figure>
-        </section>
+        <ProductShowcase />
 
         <section className="landing-progress public-container" aria-labelledby="progress-title">
           <div className="landing-section-label"><span>04 / O CAMINHO</span><span>PROGRESSO</span></div>
@@ -130,14 +148,17 @@ export function Landing() {
               <p>Um treino concluído. Uma refeição registrada. Uma marca revisitada. O Kindra ajuda você a enxergar o que está construindo.</p>
               <div className="landing-progress-notes" aria-label="O que você pode acompanhar"><span>Treinos</span><span>Alimentação</span><span>Evolução</span></div>
             </div>
-            <img src={guardianCelebrating} width="300" height="329" loading="lazy" alt="Guardian Totem celebrando" />
+            <LandingContextGuardian scene="trophy" />
           </div>
         </section>
 
         <section className="landing-guardian-moment" aria-labelledby="guardian-title">
           <div className="public-container landing-guardian-inner">
-            <img src={guardianSad} width="262" height="329" loading="lazy" alt="Guardian Totem em momento de pausa" />
-            <div><p className="landing-moment-overline">PRESENÇA, TODOS OS DIAS</p><h2 id="guardian-title">Nem todo dia<br />vai ser fácil.<br /><span>Continue mesmo assim.</span></h2><p>O importante é poder voltar.</p></div>
+            <div className="landing-guardian-copy"><p className="landing-moment-overline">PRESENÇA, TODOS OS DIAS</p><h2 id="guardian-title">Nem todo dia<br />vai ser fácil.<br /><span>Continue mesmo assim.</span></h2><p>O importante é poder voltar.</p></div>
+            <figure className="landing-streak-figure">
+              <figcaption className="landing-streak-label">Ofensiva</figcaption>
+              <LandingStreak />
+            </figure>
           </div>
         </section>
 
@@ -147,7 +168,7 @@ export function Landing() {
           <div className="landing-start-actions"><Link to="/register" className="kindra-button button-primary button-lg">Criar conta <ArrowUpRight size={18} aria-hidden="true" /></Link><Link to="/login" className="landing-text-link">Já usa o Kindra? Entrar <ArrowUpRight size={16} aria-hidden="true" /></Link></div>
         </section>
       </main>
-      <footer className="public-footer public-container"><Link to="/" aria-label="Kindra — página inicial"><Brand /></Link><nav aria-label="Links do rodapé" className="landing-footer-links"><Link to="/register">Criar conta</Link><Link to="/login">Já tenho conta</Link><a href="#conteudo">Voltar ao início ↑</a></nav></footer>
+      <footer className="public-footer public-container"><Link to="/" aria-label="Kindra — página inicial"><Brand mark="guardian-v2" /></Link><nav aria-label="Links do rodapé" className="landing-footer-links"><Link to="/register">Criar conta</Link><Link to="/login">Já tenho conta</Link><a href="#conteudo">Voltar ao início ↑</a></nav></footer>
     </div>
   );
 }
