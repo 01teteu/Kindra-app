@@ -31,130 +31,158 @@
   margin: clamp(20px, 4vh, 50px) auto 0;
 }
 
+/* Identity Check only. The welcome stage keeps its own layout and timing. */
 .register-content {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
-  column-gap: clamp(30px, 6vw, 90px);
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 88px);
   width: 100%;
 }
 
-.register-guardian {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  position: relative;
-  isolation: isolate;
-  width: min(100%, 320px);
-  margin: 0 auto;
-  pointer-events: none;
-  animation: register-guardian-breathe 8s ease-in-out infinite;
+.register-identity {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
 }
 
-.register-guardian::before {
+.register-identity-stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  width: 100%;
+}
+
+.register-identity-stage::before {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: 18% -26% 10%;
-  background: radial-gradient(ellipse, rgb(45 212 191 / 9%), transparent 68%);
-  opacity: .55;
-  transition: opacity 250ms ease;
+  inset: 2% 0 -4%;
+  background: radial-gradient(ellipse, rgb(46 120 88 / 23%), transparent 69%);
+  pointer-events: none;
 }
 
-.register-content:has(.register-form .kindra-input:focus) .register-guardian::before {
-  opacity: 1;
+.register-identity-stage::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  bottom: 2%;
+  width: 67%;
+  height: 13%;
+  background: radial-gradient(ellipse, rgb(0 5 3 / 75%), transparent 70%);
+  pointer-events: none;
 }
 
-.register-guardian img {
-  display: block;
+.register-identity-guardian {
+  position: relative;
+  width: min(100%, 270px, 34dvh);
+  aspect-ratio: 2 / 3;
+}
+
+.register-identity-guardian :is(img, video) {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
+  height: 100%;
 }
 
-.register-intro {
-  grid-column: 1;
-  grid-row: 1;
-  width: 100%;
-  text-align: left;
+.register-identity-motion {
+  position: absolute;
+  right: 0;
+  bottom: 9%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #3a5247;
+  border-radius: 50%;
+  background: #151f1b;
+  color: #d9eee3;
+  cursor: pointer;
 }
 
-.register-page .register-intro h1 {
-  margin: 0;
-  color: var(--color-kindra-950);
-  font: 700 clamp(42px, 4.5vw, 56px)/1.04 var(--font-display);
-  letter-spacing: -.065em;
-  text-wrap: balance;
+.register-identity-motion:hover { background: #25362e; }
+
+.register-identity-speech {
+  width: min(100%, 410px);
+  margin-top: 13px;
+  text-align: center;
 }
 
-.register-intro h1 span { color: var(--color-teal-400); }
+.register-identity .register-identity-speech h1 {
+  font-size: clamp(22px, 2.15vw, 29px);
+  line-height: 1.14;
+}
 
-.register-intro p {
-  max-width: 465px;
-  margin: 14px 0 0;
-  color: var(--color-kindra-500);
-  font-size: 15px;
-  line-height: 1.7;
-  text-wrap: balance;
+.register-identity-speech :is(h1, p) > span { display: inline-block; }
+.register-identity .register-identity-speech p { font-size: clamp(14px, 1.6vw, 16px); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .register-identity[data-speech-revealed='false'] .register-identity-speech :is(h1, p) > span {
+    position: relative;
+    animation: welcome-speech-enter 320ms cubic-bezier(.22, 1, .36, 1) both;
+    animation-delay: calc(var(--identity-beat) + var(--identity-offset, 0ms));
+  }
+
+  .register-identity-speech h1 { --identity-beat: 150ms; }
+  .register-identity-speech p { --identity-beat: 1120ms; }
+  .register-identity-speech span:nth-child(2) { --identity-offset: 170ms; }
+  .register-identity-speech span:nth-child(3) { --identity-offset: 330ms; }
 }
 
 .register-form-area {
-  grid-column: 1;
-  grid-row: 2;
   width: 100%;
-  max-width: 460px;
-  margin-top: 25px;
-}
-
-.register-form {
-  width: 100%;
+  min-width: 0;
+  padding: clamp(24px, 3vw, 40px);
+  border: 1px solid #2c3532;
+  border-radius: clamp(22px, 3vw, 32px);
+  background: radial-gradient(ellipse at 22% 0%, rgb(75 108 93 / 12%), transparent 58%), #141817;
+  box-shadow: 0 26px 54px -33px rgb(0 0 0 / 95%), inset 0 1px rgb(231 254 243 / 5%);
 }
 
 .register-page .register-form label[for] {
-  color: var(--color-kindra-700);
-  font-size: 13px;
-  font-weight: 600;
+  color: var(--color-kindra-900);
+  font-size: 14px;
+  font-weight: 650;
 }
 
 .register-page .register-form .kindra-input {
-  height: 56px;
-  padding: 13px 2px;
-  border: 0;
-  border-bottom: 1px solid var(--color-kindra-300);
-  border-radius: 0;
-  background: transparent;
+  min-height: 54px;
+  padding: 12px 15px;
+  border: 1px solid #414c48;
+  border-radius: 14px;
+  background: #101413;
   box-shadow: none;
+  font-size: 16px;
 }
+
+.register-page .register-form .kindra-input::placeholder { color: var(--color-kindra-400); }
 
 .register-page .register-form .kindra-input:focus {
-  border-bottom-color: var(--color-teal-400);
-  outline: 2px solid var(--color-teal-400);
-  outline-offset: 3px;
+  border-color: #83efc6;
+  outline: 2px solid #83efc6;
+  outline-offset: 2px;
 }
 
-.register-page .register-form .kindra-input.input-error {
-  border-bottom-color: var(--color-rose-400);
-}
+.register-page .register-form .kindra-input.input-error { border-color: var(--color-rose-400); }
 
 .register-password-hint {
-  margin-top: 11px;
+  margin-top: 10px;
   color: var(--color-kindra-500);
-  font-size: 12px;
-  line-height: 1.6;
+  font-size: 13px;
+  line-height: 1.55;
 }
 
 .register-terms {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  margin-top: 23px;
+  margin-top: 16px;
 }
 
-.register-terms label {
-  min-height: 44px;
-}
-
-.register-terms label > span {
-  line-height: 1.5;
-}
+.register-terms label { min-height: 44px; }
+.register-terms label > span { line-height: 1.5; }
 
 .register-terms label button {
   min-height: 44px;
@@ -166,33 +194,25 @@
 .register-page .register-submit {
   width: 100%;
   min-height: 54px;
-  margin-top: 17px;
-  border: 0;
-  border-radius: var(--control-radius);
-  background: var(--color-teal-400);
-  color: var(--color-kindra-base);
+  margin-top: 13px;
+  border: 1px solid #a1f5d8;
+  border-radius: 15px;
+  background: #83efc6;
+  color: #0c2118;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 750;
 }
 
-.register-page .register-submit:hover:not(:disabled) {
-  background: var(--color-teal-300);
-}
+.register-page .register-submit:hover:not(:disabled) { background: #a3f7d8; }
 
-.register-social {
-  margin-top: 25px;
-  padding: 18px 16px 20px;
-  border: 1px solid var(--color-kindra-200);
-  border-radius: 18px;
-  background: linear-gradient(145deg, rgb(45 212 191 / 5%), transparent 72%), var(--color-kindra-100);
-}
+.register-social { margin-top: 22px; }
 
 .register-alternative {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin: 0 0 17px;
-  color: var(--color-kindra-400);
+  gap: 13px;
+  margin-bottom: 12px;
+  color: var(--color-kindra-500);
   font-size: 12px;
   white-space: nowrap;
 }
@@ -201,7 +221,7 @@
 .register-alternative::after {
   content: '';
   flex: 1;
-  border-top: 1px solid var(--color-kindra-200);
+  border-top: 1px solid #303936;
 }
 
 .register-page .register-social .custom-google-btn-wrapper {
@@ -212,47 +232,36 @@
 }
 
 .register-login {
-  margin-top: 27px;
+  margin-top: 19px;
   color: var(--color-kindra-500);
   font-size: 14px;
-  text-align: left;
+  text-align: center;
+  line-height: 1.55;
 }
 
 .register-login a {
-  color: var(--color-teal-300);
+  color: #a1ebd3;
   font-weight: 700;
-  text-underline-offset: 4px;
+  text-decoration: underline;
+  text-underline-offset: .2em;
 }
 
-.register-login a:hover { text-decoration: underline; }
-
-@keyframes register-guardian-breathe {
-  50% { transform: translateY(-3px); }
+.register-content :is(button, a):focus-visible {
+  outline: 2px solid #a1f5d8;
+  outline-offset: 3px;
 }
 
 @media (max-width: 767px) {
   .register-page .auth-layout {
     padding: calc(19px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));
   }
+
   .register-page .auth-brand { padding-bottom: 16px; }
   .register-page .auth-content { max-width: 500px; margin-top: 16px; }
-  .register-content { grid-template-columns: minmax(0, 1fr) clamp(100px, 28vw, 128px); column-gap: 8px; }
-  .register-guardian { grid-row: 1; width: 100%; margin: -6px 0 0; }
-  .register-page .register-intro h1 { font-size: clamp(32px, 8.3vw, 40px); }
-  .register-intro p { margin-top: 12px; font-size: 14px; line-height: 1.6; }
-  .register-form-area { grid-column: 1 / -1; margin-top: 20px; }
-  .register-terms { margin-top: 18px; }
-  .register-social { margin-top: 23px; padding: 16px 12px 18px; }
-  .register-login { margin-top: 22px; }
-}
-
-@media (max-width: 380px), (max-height: 740px) {
-  .register-guardian { width: min(100%, 104px); }
-  .register-page .register-intro h1 { font-size: clamp(30px, 8vw, 39px); }
-  .register-form-area { margin-top: 17px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .register-guardian { animation: none; }
-  .register-guardian::before { transition: none; }
+  .register-content { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .register-identity-guardian { width: min(44%, 166px, max(124px, 19dvh)); }
+  .register-identity-motion { right: max(5px, calc((100% - 340px) / 2)); bottom: 6%; }
+  .register-identity-speech { margin-top: 9px; padding: 14px 14px 15px; }
+  .register-identity-speech p { margin-top: 7px; }
+  .register-form-area { padding: 21px clamp(14px, 5vw, 24px); }
 }

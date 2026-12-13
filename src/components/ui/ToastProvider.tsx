@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { CheckCircle2, CircleAlert, Info, X } from 'lucide-react';
+import { CheckCircle2, CircleAlert, Info, Mail, X } from 'lucide-react';
 import './toast.css';
 
 export type ToastType = 'success' | 'error' | 'info';
@@ -18,6 +18,7 @@ interface ToastInput {
   type: ToastType;
   title?: string;
   message: string;
+  appearance?: 'mail';
 }
 
 interface ToastItem extends ToastInput {
@@ -60,6 +61,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         latest &&
         latest.type === input.type &&
         latest.title === input.title &&
+        latest.appearance === input.appearance &&
         latest.message === input.message
       ) {
         return current;
@@ -70,6 +72,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         existing &&
         existing.type === input.type &&
         existing.title === input.title &&
+        existing.appearance === input.appearance &&
         existing.message === input.message
       ) {
         return current;
@@ -88,8 +91,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div className="toast-viewport" aria-label="Notificações">
         <AnimatePresence initial={false}>
           {toasts.map((toast) => {
-            const Icon = toastIcons[toast.type];
-            const title = toast.title ?? defaultTitles[toast.type];
+            const isMail = toast.appearance === 'mail';
+            const Icon = isMail ? Mail : toastIcons[toast.type];
+            const title = toast.title ?? (isMail ? null : defaultTitles[toast.type]);
 
             return (
               <motion.div
@@ -101,11 +105,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 transition={{ duration: 0.18 }}
                 role={toast.type === 'error' ? 'alert' : 'status'}
                 aria-atomic="true"
-                className={`kindra-toast kindra-toast-${toast.type}`}
+                className={`kindra-toast kindra-toast-${toast.type}${isMail ? ' kindra-toast-mail' : ''}`}
               >
                 <Icon className="kindra-toast-icon" size={20} aria-hidden="true" />
                 <div className="kindra-toast-content">
-                  <strong>{title}</strong>
+                  {title && <strong>{title}</strong>}
                   <span>{toast.message}</span>
                 </div>
                 <button

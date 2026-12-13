@@ -1,11 +1,14 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { Brand } from '../ui/Brand';
 
-export function AuthLayout({ children }: { children: ReactNode }) {
+export function AuthLayout({ children, brandMark }: {
+  children: ReactNode;
+  brandMark?: ComponentProps<typeof Brand>['mark'];
+}) {
   return (
     <div className="auth-layout">
       <header className="auth-brand">
-        <Brand />
+        <Brand mark={brandMark} />
         <span className="eyebrow">Seu ritmo. Sua evolução.</span>
       </header>
       <aside className="auth-story" aria-hidden="true">

@@ -91,3 +91,23 @@
     width: auto;
   }
 }
+
+.kindra-toast-mail {
+  align-items: center;
+  border-color: #3a5248;
+  border-radius: 18px;
+  background: #18201e;
+  box-shadow: 0 14px 32px rgb(0 0 0 / 42%);
+}
+
+.kindra-toast-mail .kindra-toast-icon {
+  margin-top: 0;
+  color: #a1ebd3;
+}
+
+.kindra-toast-mail .kindra-toast-content span { color: #e1eae5; }
+
+.kindra-toast-mail .kindra-toast-dismiss:focus-visible {
+  outline: 2px solid #a1f5d8;
+  outline-offset: 2px;
+}

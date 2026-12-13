@@ -1,17 +1,20 @@
 import './verify-email.css';
 import { Sheet } from '../components/ui/Sheet';
 import { AuthLayout } from '../components/layout/AuthLayout';
+import { VerifyEmailMessenger } from '../components/verify-email/VerifyEmailMessenger';
 import { useState, useEffect, useRef } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, X, ArrowLeft, CheckCircle } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { OtpInput } from '../components/ui/OtpInput';
+import { useToast } from '../components/ui/ToastProvider';
 import { apiFetch } from '../lib/api';
 import { z } from 'zod';
 import { AnimatePresence, motion } from 'motion/react';
 
-const guardianFocused = new URL('../assets/brand/totem/guardian-focused.webp', import.meta.url).href;
+const RESEND_TOAST_ID = 'verify-email-resend';
+const RESEND_FEEDBACK = 'Confira seu e-mail. Se este endereço puder ser verificado, você receberá novas instruções.';
 
 // Reusing same logic from backend schema
 const emailSchema = z.string().email("E-mail inválido.");
@@ -36,6 +39,7 @@ function hasPendingContext() {
 export function VerifyEmailPrompt() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { showToast, dismissToast } = useToast();
   const originalEmail = location.state?.email || sessionStorage.getItem('pendingEmail') || '';
 
   // States
@@ -48,6 +52,7 @@ export function VerifyEmailPrompt() {
   const [isSuccess, setIsSuccess] = useState(false);
   const [isResending, setIsResending] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error', text: string } | null>(null);
+  const resendFeedback = feedback?.type === 'success' && feedback.text === RESEND_FEEDBACK ? feedback : null;
   const [cooldown, setCooldown] = useState(0);
   const verifyInFlight = useRef(false);
   const resendInFlight = useRef(false);
@@ -67,6 +72,13 @@ export function VerifyEmailPrompt() {
     }
     return () => clearInterval(timer);
   }, [cooldown]);
+
+  // Present the existing resend result without taking part in the request.
+  useEffect(() => {
+    if (!resendFeedback) return;
+    showToast({ id: RESEND_TOAST_ID, type: resendFeedback.type, appearance: 'mail', message: resendFeedback.text });
+    return () => dismissToast(RESEND_TOAST_ID);
+  }, [resendFeedback, showToast, dismissToast]);
 
   const handleVerify = async () => {
     if (verifyInFlight.current || resendInFlight.current) return;
@@ -164,7 +176,7 @@ export function VerifyEmailPrompt() {
       const parsed = emailSchema.safeParse(currentEmail.trim().toLowerCase());
       if (!parsed.success) throw new Error(parsed.error.issues[0].message);
       await apiFetch('/auth/verify-email/send', { data: { email: parsed.data } });
-      setFeedback({ type: 'success', text: 'Confira seu e-mail. Se este endereço puder ser verificado, você receberá novas instruções.' });
+      setFeedback({ type: 'success', text: RESEND_FEEDBACK });
       setCooldown(30);
     } catch (err: any) {
       handleResendErrors(err);
@@ -222,11 +234,9 @@ export function VerifyEmailPrompt() {
 
   return (
     <div className="verify-email-page verify-email-prompt-page">
-      <AuthLayout>
+      <AuthLayout brandMark="guardian-v2">
         <div className="verify-email-content verify-email-flow">
-          <div className="verify-email-guardian" aria-hidden="true">
-            <img src={guardianFocused} alt="" />
-          </div>
+          <VerifyEmailMessenger confirmed={isSuccess} hasContext={hasContext} />
           <AnimatePresence mode="wait">
             {!isSuccess ? (
               <motion.div
@@ -238,11 +248,10 @@ export function VerifyEmailPrompt() {
                 transition={{ duration: 0.3 }}
               >
                 <div className="verify-email-heading">
-                  <p className="verify-email-context">CONFIRMAÇÃO DE E-MAIL</p>
-                  <h1>Agora só falta <span>confirmar.</span></h1>
+                  <h1>{hasContext ? 'Confirme seu e-mail' : 'Confira sua caixa de entrada'}</h1>
                   <p>{hasContext
                     ? 'Digite o código do e-mail e crie sua senha para continuar o cadastro.'
-                    : 'Confira seu e-mail. Se este endereço puder ser verificado, você receberá um link e um código para continuar.'}</p>
+                    : 'Se este endereço puder ser verificado, você receberá um link e um código. Se precisar, solicite um novo envio abaixo.'}</p>
                   {hasContext ? <div className="verify-email-address-row">
                     <strong className="verify-email-address">{currentEmail}</strong>
                     <button onClick={handleOpenEditModal} disabled={isVerifying || isResending} className="verify-email-edit">Alterar e-mail</button>
@@ -264,7 +273,7 @@ export function VerifyEmailPrompt() {
                   </div>
                 </>}
 
-                {feedback && (
+                {feedback && !resendFeedback && (
                   <div role={feedback.type === 'error' ? 'alert' : 'status'} className={`verify-email-feedback verify-email-feedback-${feedback.type}`}>
                     {feedback.text}
                   </div>

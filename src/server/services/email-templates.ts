@@ -38,30 +38,37 @@ export function verificationEmail(to: string, code: string, link: string): Trans
   const duration = 'O código e o link são válidos por 20 minutos.';
   const ignore = 'Se você não solicitou este cadastro, pode ignorar este e-mail.';
   const preheader = 'Confirme seu e-mail para continuar seu cadastro.';
+  const messengerUrl = new URL('./assets/guardian/email-messenger-delivery-refined.png', link).href;
   return {
     to, subject: 'Seu código Kindra chegou',
-    html: `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-    <body style="margin:0;padding:0;background-color:#0c0e0e;color:#fafafa;font-family:Arial,Helvetica,sans-serif;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%">
+    html: `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"></head>
+    <body style="margin:0;padding:0;background-color:#0c0e0e;color:#f4f9f7;font-family:Arial,Helvetica,sans-serif;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%">
       <div style="display:none!important;visibility:hidden;mso-hide:all;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden">${escapeHtml(preheader)}</div>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0c0e0e" style="width:100%;background-color:#0c0e0e"><tr><td align="center" style="padding:24px 12px">
-        <!--[if mso]><table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#151818" style="width:100%;max-width:560px;background-color:#151818;border:1px solid #262c2b;border-radius:16px">
-          <tr><td align="center" style="padding:30px 24px 0;font-size:25px;line-height:1.2;font-weight:800;letter-spacing:-1px;color:#fafafa">kindra<span style="color:#2dd4bf">.</span></td></tr>
-          <tr><td align="center" style="padding:36px 24px 0;font-size:31px;line-height:1.16;font-weight:700;letter-spacing:-1px;color:#fafafa">Seu código chegou.</td></tr>
-          <tr><td align="center" style="padding:13px 24px 0;font-size:15px;line-height:1.6;color:#a0aaa7">Só precisamos confirmar que este e-mail é seu.</td></tr>
-          <tr><td align="center" style="padding:33px 24px 0;font-size:11px;line-height:1.5;font-weight:700;letter-spacing:1.5px;color:#a0aaa7">CÓDIGO DE VERIFICAÇÃO</td></tr>
-          <tr><td align="center" style="padding:12px 20px 0">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#0c0e0e" style="padding:17px 22px;background-color:#0c0e0e;border:1px solid #37403e;border-radius:12px;font-size:38px;line-height:1.2;font-weight:700;letter-spacing:0.16em;color:#2dd4bf;white-space:nowrap"><span>${escapeHtml(code)}</span></td></tr></table>
+        <!--[if mso]><table role="presentation" width="520" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#151b19" style="width:100%;max-width:520px;background-color:#151b19;border:1px solid #34433d;border-radius:24px">
+          <tr><td style="padding:24px 24px 10px;color:#f4f9f7;font-size:25px;line-height:1.2;font-weight:700;letter-spacing:-1px">kindra<span style="color:#83efc6">.</span></td></tr>
+          <tr><td align="center" style="padding:0 24px 10px">
+            <img src="${escapeHtml(messengerUrl)}" width="112" height="179" alt="" style="display:block;width:112px;height:179px;margin:0 auto;border:0">
           </td></tr>
-          <tr><td align="center" style="padding:19px 24px 0;font-size:14px;line-height:1.6;color:#a0aaa7">Use este código para continuar seu cadastro no Kindra.</td></tr>
-          <tr><td align="center" style="padding:29px 24px 0">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#2dd4bf" style="background-color:#2dd4bf;border-radius:10px"><a href="${escapeHtml(link)}" style="display:block;padding:16px 27px;color:#0c0e0e;text-decoration:none;font-size:15px;line-height:1.2;font-weight:700">Continuar no Kindra</a></td></tr></table>
+          <tr><td align="center" style="padding:4px 24px 0">
+            <h1 style="margin:0;color:#f4f9f7;font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-1px">Seu código chegou.</h1>
+            <p style="margin:12px 0 0;color:#c6d4cd;font-size:15px;line-height:1.55">Abra o link e informe o código para confirmar seu e-mail e continuar o cadastro.</p>
           </td></tr>
-          <tr><td align="center" style="padding:18px 24px 35px;font-size:13px;line-height:1.6;color:#a0aaa7">${escapeHtml(duration)}</td></tr>
-          <tr><td style="border-top:1px solid #262c2b;padding:22px 24px 27px;font-size:12px;line-height:1.6;color:#a0aaa7">${escapeHtml(ignore)}</td></tr>
+          <tr><td align="center" style="padding:23px 20px 0">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" bgcolor="#101613" style="background-color:#101613;border:1px solid #40554b;border-radius:16px">
+              <tr><td align="center" style="padding:13px 22px 3px;color:#c6d4cd;font-size:12px;line-height:1.4;font-weight:700">Código de verificação</td></tr>
+              <tr><td align="center" style="padding:0 20px 13px;color:#a0f5d5;font-family:Arial,Helvetica,sans-serif;font-size:37px;line-height:1.15;letter-spacing:5px;font-weight:700;white-space:nowrap">${escapeHtml(code)}</td></tr>
+            </table>
+          </td></tr>
+          <tr><td align="center" style="padding:22px 24px 0">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#83efc6" style="background-color:#83efc6;border-radius:12px;mso-padding-alt:14px 24px"><a href="${escapeHtml(link)}" style="display:inline-block;padding:14px 24px;color:#10251d;text-decoration:none;font-size:15px;line-height:1.25;font-weight:700;mso-padding-alt:0">Continuar no Kindra</a></td></tr></table>
+          </td></tr>
+          <tr><td align="center" style="padding:13px 24px 24px;color:#c6d4cd;font-size:13px;line-height:1.5">${escapeHtml(duration)}</td></tr>
+          <tr><td align="center" style="border-top:1px solid #34433d;padding:16px 24px 19px;color:#aebfb6;font-size:12px;line-height:1.55">${escapeHtml(ignore)}</td></tr>
         </table>
         <!--[if mso]></td></tr></table><![endif]-->
-        <p style="margin:18px 0 0;font-size:12px;line-height:1.5;color:#a0aaa7">Kindra · kindrafit.com</p>
+        <p style="margin:16px 0 0;font-size:12px;line-height:1.5;color:#aebfb6">Kindra · kindrafit.com</p>
       </td></tr></table>
     </body></html>`,
     text: `Kindra\n\nSeu código chegou.\nSó precisamos confirmar que este e-mail é seu.\n\nCódigo: ${code}\nUse este código para continuar seu cadastro no Kindra.\n\nContinuar no Kindra: ${link}\n\n${duration}\n${ignore}`,
