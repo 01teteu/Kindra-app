@@ -5,6 +5,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { apiFetch } from '../lib/api';
 import { getEditableProfile, updateProfile } from '../lib/profile';
 import { Card } from '../components/ui/Card';
+import { OnboardingNarrative } from '../components/onboarding/OnboardingNarrative';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { ArrowLeft, ArrowRight, Check, Loader2, AlertCircle } from 'lucide-react';
@@ -269,6 +270,7 @@ export function Onboarding({ mode = 'create' }: { mode?: 'create' | 'edit' }) {
     { label: 'Seus cuidados', title: 'Os detalhes que importam', description: 'Conte quais restrições devemos considerar na sua experiência.', hint: 'Selecione uma opção em cada grupo, incluindo “Nenhuma”, se for o caso. Ao marcar “Outras”, descreva a restrição.', detail: 'Atenção às suas alergias e limitações.' },
   ];
   const currentStage = stages[step - 1];
+  const completedPercent = ((step - 1) / stages.length) * 100;
   const selectionClass = (selected: boolean) => clsx(
     'onboarding-choice min-h-12 rounded-xl border px-4 py-3 text-left text-sm transition-colors motion-reduce:transition-none',
     selected ? 'border-teal-400 bg-teal-500/10 text-teal-300' : 'border-kindra-300 bg-kindra-50 text-kindra-800 hover:border-kindra-500',
@@ -293,7 +295,7 @@ export function Onboarding({ mode = 'create' }: { mode?: 'create' | 'edit' }) {
   if (isInitializing || fetchError) {
     return (
       <div className={isEditing ? "w-full onboarding-edit-page" : "onboarding-page"}>
-        {!isEditing && <header className="w-full max-w-5xl mb-12"><Brand /></header>}
+        {!isEditing && <header className="onboarding-header"><Brand mark="guardian-v2" /></header>}
         <Card className="onboarding-state-surface w-full max-w-md my-auto p-6 sm:p-8">
           {isInitializing ? (
             <div role="status" className="space-y-4">
@@ -316,22 +318,33 @@ export function Onboarding({ mode = 'create' }: { mode?: 'create' | 'edit' }) {
 
   return (
     <div className={isEditing ? "w-full onboarding-edit-page" : "onboarding-page"}>
-      {!isEditing && <header className="w-full max-w-5xl flex items-center justify-between gap-4 mb-8 lg:mb-12">
-        <Brand />
-        <span className="hidden sm:block eyebrow">Seu ritmo. Sua evolução.</span>
+      {!isEditing && <header className="onboarding-header">
+        <Brand mark="guardian-v2" />
+        <div className="onboarding-progress-summary">
+          <p aria-live="polite" aria-atomic="true">Etapa <strong>{step} de {stages.length}</strong> <span>· {currentStage.label}</span></p>
+          <div
+            className="onboarding-progress-track"
+            role="progressbar"
+            aria-label="Etapas concluídas do onboarding"
+            aria-valuenow={completedPercent}
+            aria-valuetext={`Etapa ${step} de ${stages.length}: ${currentStage.label}`}
+          >
+            <span style={{ width: `${completedPercent}%` }} />
+          </div>
+        </div>
       </header>}
       {isEditing && <div className="mb-6 space-y-4">
         <Button variant="ghost" onClick={() => navigate('/settings')} disabled={isSubmitting}><ArrowLeft className="h-4 w-4" aria-hidden="true" />Cancelar edição</Button>
         <p className="border-l-2 border-teal-400 pl-4 text-sm leading-relaxed text-kindra-500">Ao salvar, suas metas de alimentação e água serão recalculadas com estas respostas. Os registros de consumo e os dias já consolidados serão preservados.</p>
       </div>}
       <ContentTag className="onboarding-layout w-full max-w-5xl grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-12 items-start">
-        <aside className="onboarding-aside lg:sticky lg:top-8">
+        {isEditing ? <aside className="onboarding-aside lg:sticky lg:top-8">
           <div className="onboarding-story mb-8">
-            <p className="eyebrow mb-4">{isEditing ? 'Seu momento atual' : 'Seu começo no Kindra'}</p>
-            <h2 className="text-3xl font-display font-bold tracking-tight leading-tight">{isEditing ? 'Sua rotina muda. Suas metas acompanham.' : <>Uma rotina que<br />começa com você.</>}</h2>
-            <p className="text-sm text-kindra-500 leading-relaxed mt-4">{isEditing ? 'Revise suas respostas e ajuste o que mudou desde o seu início.' : 'Quatro passos para conhecer seu momento e preparar seu perfil.'}</p>
+            <p className="eyebrow mb-4">Seu momento atual</p>
+            <h2 className="text-3xl font-display font-bold tracking-tight leading-tight">Sua rotina muda. Suas metas acompanham.</h2>
+            <p className="text-sm text-kindra-500 leading-relaxed mt-4">Revise suas respostas e ajuste o que mudou desde o seu início.</p>
           </div>
-          <nav className="onboarding-progress" aria-label={isEditing ? "Progresso da edição" : "Progresso do onboarding"}>
+          <nav className="onboarding-progress" aria-label="Progresso da edição">
             <p className="text-sm text-kindra-500 mb-4" aria-live="polite">Etapa <span className="text-kindra-950 font-semibold">{step}</span> de 4 <span className="lg:hidden">· {currentStage.label}</span></p>
             <ol className="onboarding-progress-list grid grid-cols-4 gap-2 lg:grid-cols-1 lg:gap-5">
               {stages.map((stage, index) => (
@@ -349,7 +362,7 @@ export function Onboarding({ mode = 'create' }: { mode?: 'create' | 'edit' }) {
             </ol>
           </nav>
           <div className="onboarding-guardian" aria-hidden="true"><img src={guardianMain} alt="" /></div>
-        </aside>
+        </aside> : <OnboardingNarrative step={step} />}
         <Card className="onboarding-form-surface p-5 sm:p-8 shadow-none">
           <form noValidate onSubmit={event => {
             event.preventDefault();
@@ -367,7 +380,7 @@ export function Onboarding({ mode = 'create' }: { mode?: 'create' | 'edit' }) {
                   onAnimationComplete={focusStep}
                 >
                   <div className="onboarding-step-heading mb-8">
-                    <p className="eyebrow mb-3">{currentStage.label}</p>
+                    {isEditing && <p className="eyebrow mb-3">{currentStage.label}</p>}
                     <h1 ref={headingRef} tabIndex={-1} className="font-display font-bold text-kindra-950 leading-tight focus:outline-none">{currentStage.title}</h1>
                     <p className="mt-3 text-sm leading-relaxed text-kindra-500">{currentStage.description}</p>
                   </div>
@@ -416,7 +429,7 @@ export function Onboarding({ mode = 'create' }: { mode?: 'create' | 'edit' }) {
                   </div>}
                 </motion.div>
               </AnimatePresence>
-              <div className="mt-8 pt-5 border-t border-kindra-200">
+              <div className="onboarding-form-actions mt-8 pt-5 border-t border-kindra-200">
                 {serverError && <div role="alert" className="mb-4 p-4 bg-rose-500/10 border border-rose-500/20 rounded-xl text-sm text-rose-400 break-words">{serverError}</div>}
                 <p id="step-feedback" role="status" className="text-xs leading-relaxed text-kindra-500 mb-4">
                   {isSubmitting ? 'Salvando seu perfil. Aguarde um instante…' : !validateStep() ? currentStage.hint : step === 4 ? 'Tudo preenchido. Seu perfil está pronto para ser salvo.' : 'Tudo certo. Vamos para o próximo passo.'}
@@ -432,7 +445,6 @@ export function Onboarding({ mode = 'create' }: { mode?: 'create' | 'edit' }) {
           </form>
         </Card>
       </ContentTag>
-      {!isEditing && <footer className="w-full max-w-5xl mt-8 text-xs text-kindra-500 text-center lg:text-right">Nutrição e treino no seu ritmo.</footer>}
     </div>
   );
 }
