@@ -40,8 +40,10 @@ credentials.json
 service-account*.json
 
 agentsDoc/
-docs/
+docs/*
+!docs/agent/
 .codex/
+/design/guardian-source/
 
 graphify-out/
 
